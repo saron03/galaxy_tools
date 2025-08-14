@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<tool id="assologic" name="Association Test" version="1.0.0">
+    <description>Per-SNP logistic regression: phenotype ~ genotype + covariates</description>
+
+    <requirements>
+        <requirement type="package">python</requirement>
+        <requirement type="package">pandas</requirement>
+        <requirement type="package">numpy</requirement>
+        <requirement type="package">statsmodels</requirement>
+    </requirements>
+
+    <command>
+        python $__tool_directory__/asso.py
+        --genotypes "$genotypes"
+        --phenos_covars "$phenos_covars"
+        --covariates "$covariates"
+        --min_maf "$min_maf"
+        --missing_value "$missing_value"
+        --output "$output"
+        #if $snp_annotation
+            --snp_annotation "$snp_annotation"
+        #end if
+        #if $min_non_missing
+            --min_non_missing "$min_non_missing"
+        #end if
+    </command>
+
+    <inputs>
+        <param name="genotypes" type="data" format="tabular" label="Genotypes (TSV: samples × SNPs; values 0/1/2 or NA)"/>
+        <param name="phenos_covars" type="data" format="tabular" label="Phenotypes and covariates (TSV; must include columns: sample_id, phenotype and any covariates)"/>
+        <param name="snp_annotation" type="data" format="tabular" label="SNP annotation (optional; columns like snp_id, chrom, pos)" optional="true"/>
+        <param name="covariates" type="text" value="" label="Covariates (comma-separated; e.g., age,sex). Leave blank for none."/>
+        <param name="min_maf" type="float" value="0.01" label="Minimum MAF to test"/>
+        <param name="missing_value" type="text" value="NA" label="Missing value code in genotypes"/>
+        <param name="min_non_missing" type="integer" value="10" label="Minimum non-missing samples per SNP to test"/>
+    </inputs>
+
+    <outputs>
+        <data name="output" format="tabular" label="Association results (logistic)"/>
+    </outputs>
+
+    <help>
+        <p>This tool runs per-SNP logistic regression: <code>phenotype ~ genotype + covariates</code>.</p>
+        <p><b>Input expectations</b>:</p>
+        <ul>
+            <li><b>Genotypes</b>: TSV with samples as rows (first column = sample IDs, used as index) and SNPs as columns. Values should be 0/1/2; missing may be "NA" (configurable).</li>
+            <li><b>Phenotypes and covariates</b>: TSV with column <code>sample_id</code>, a binary <code>phenotype</code> (0/1), and any covariates you list.</li>
+            <li><b>SNP annotation</b> (optional): TSV with <code>snp_id</code> and columns such as <code>chrom</code>, <code>pos</code>. Will be merged on <code>snp_id</code>.</li>
+        </ul>
+        <p><b>Output columns</b>:</p>
+        <pre>
+snp_id  beta  se  z  p_value  maf  n  n_cases  n_controls [ + annotation columns if provided ]
+        </pre>
+        <p><b>Notes</b>:</p>
+        <ul>
+            <li>SNPs with MAF &lt; min_maf or with &lt; min_non_missing non-missing samples are skipped.</li>
+            <li>Complete-case analysis per SNP (rows with missing genotype/phenotype/covariates are dropped).</li>
+        </ul>
+    </help>
+</tool>

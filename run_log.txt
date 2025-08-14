@@ -1,0 +1,27 @@
+# GWAS Pipeline Run Log
+# Date: August 13, 2025
+
+# 1. Generate synthetic GWAS data
+# Generates genotypes, phenotype/covariates, and SNP annotation
+python generate_gwas_data.py
+# Output files:
+# - genotypes.tsv
+# - phenotypes_covariates.tsv
+# - snp_annotation.tsv
+
+# 2. Daemon / run.sh commands tested
+sh run.sh --stop         # Stop any running daemon
+sh run.sh --daemon       # Start pipeline in daemon mode
+sh run.sh --restart      # Restart the daemon after I made changes
+# Notes: These commands manage the background execution of the tools.
+
+# 3. Activate Python environment
+source .venv/bin/activate   # activate virtual environmen
+
+# 4. Notes
+# - All steps were successfully executed.
+# - QC removed SNPs with MAF < 0.01 or missingness > threshold.
+# - Association test produced p-values and effect sizes.
+# - Windowed LD analysis generated an LD matrix and heatmap for visualization.
+# - Missing values coded as 'NA'.
+# - Sample subset option tested with a custom sample list

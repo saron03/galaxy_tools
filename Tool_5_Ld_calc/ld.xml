@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<tool id="ld_calculator" name="Windowed LD Calculator" version="1.0.0">
+    <description>Computes and visualizes Linkage Disequilibrium (LD) in a genomic window</description>
+    <requirements>
+        <requirement type="package">python</requirement>
+        <requirement type="package">pandas</requirement>
+        <requirement type="package">numpy</requirement>
+        <requirement type="package">matplotlib</requirement>
+        <requirement type="package">seaborn</requirement>
+    </requirements>
+
+    <command>
+        python $__tool_directory__/ld.py
+        --genotypes "$genotypes"
+        --snp_annotation "$snp_annotation"
+        --output_ld_matrix "$output_ld_matrix"
+        --output_heatmap "$output_heatmap"
+        --window_size_kb "$window_size_kb"
+        --min_maf "$min_maf"
+        --missing_value "$missing_value"
+        #if $focal_snp_source.source == "id"
+            --focal_snp_id "$focal_snp_source.focal_snp_id"
+        #else
+            --focal_chrom "$focal_snp_source.focal_chrom"
+            --focal_pos "$focal_snp_source.focal_pos"
+        #end if
+    </command>
+
+    <inputs>
+        <param name="genotypes" type="data" format="tabular" label="Genotype data TSV (first column must be SNP ID)"/>
+        <param name="snp_annotation" type="data" format="tabular" label="SNP annotation TSV (must include chrom and pos)"/>
+
+        <conditional name="focal_snp_source">
+            <param name="source" type="select" label="Select a method to define the focal SNP">
+                <option value="id" selected="true">By SNP ID</option>
+                <option value="chrom_pos">By Chromosome and Position</option>
+            </param>
+            <when value="id">
+                <param name="focal_snp_id" type="text" label="Focal SNP ID" help="Enter the SNP ID to center the window on"/>
+            </when>
+            <when value="chrom_pos">
+                <param name="focal_chrom" type="text" label="Focal SNP Chromosome" help="e.g., chr1 or 1"/>
+                <param name="focal_pos" type="integer" label="Focal SNP Position" help="Enter the physical position in base pairs"/>
+            </when>
+        </conditional>
+
+        <param name="window_size_kb" type="integer" value="250" label="Window size (kb)"/>
+        <param name="min_maf" type="float" value="0.01" label="Minimum Minor Allele Frequency"/>
+        <param name="missing_value" type="text" value="NA" label="Missing value code in genotype data"/>
+    </inputs>
+
+    <outputs>
+        <data name="output_ld_matrix" format="tabular" label="LD Matrix (r²)"/>
+        <data name="output_heatmap" format="png" label="LD Heatmap"/>
+    </outputs>
+
+    <help>
+        <p>This tool calculates and visualizes linkage disequilibrium (LD) within a specified genomic window.</p>
+
+        <h3>Inputs</h3>
+        <ul>
+            <li><b>Genotypes</b>: A tabular file where the first column contains SNP IDs, and subsequent columns contain genotype calls for each sample (e.g., 0/0, 0/1, 1/1).</li>
+            <li><b>SNP Annotation</b>: A tabular file containing SNP IDs, their chromosome (<code>chrom</code>), and physical position (<code>pos</code>).</li>
+            <li><b>Focal SNP</b>: The SNP to center the genomic window on, which can be specified by ID or by chromosome and position.</li>
+            <li><b>Window Size</b>: The size of the genomic window in kilobases (kb) to calculate LD within.</li>
+            <li><b>Min MAF</b>: The minimum Minor Allele Frequency threshold. SNPs with MAF below this value will be excluded from the analysis.</li>
+            <li><b>Missing Value Code</b>: The string used to represent missing data in the genotype file.</li>
+        </ul>
+
+        <h3>Outputs</h3>
+        <ul>
+            <li><b>LD Matrix</b>: A tabular file containing the pairwise r² values for all SNPs within the window that passed the MAF filter.</li>
+            <li><b>LD Heatmap</b>: A PNG image visualizing the r² matrix, providing a clear overview of the LD patterns. </li>
+        </ul>
+    </help>
+</tool>

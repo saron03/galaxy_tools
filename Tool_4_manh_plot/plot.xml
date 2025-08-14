@@ -1,0 +1,54 @@
+<?xml version="1.0"?>
+<tool id="manhattan_plot" name="Manhattan Plot Generator" version="1.0.0">
+    <description>Generate a Manhattan plot and extract top SNP hits from association results</description>
+
+    <requirements>
+        <requirement type="package">python</requirement>
+        <requirement type="package">pandas</requirement>
+        <requirement type="package">numpy</requirement>
+        <requirement type="package">matplotlib</requirement>
+    </requirements>
+
+    <command>
+        python $__tool_directory__/plot.py
+        --assoc_results "$assoc_results"
+        --pval_threshold "$pval_threshold"
+        --top_n "$top_n"
+        --plot_out "$plot_out"
+        --hits_out "$hits_out"
+        #if $snp_annotation
+            --snp_annotation "$snp_annotation"
+        #end if
+    </command>
+
+    <inputs>
+        <param name="assoc_results" type="data" format="tabular" label="Association results (TSV; must include snp_id, chrom, pos, p_value)"/>
+        <param name="snp_annotation" type="data" format="tabular" label="SNP annotation (optional; columns like snp_id, chrom, pos)" optional="true"/>
+        <param name="pval_threshold" type="float" value="5e-8" label="P-value significance threshold"/>
+        <param name="top_n" type="integer" value="20" label="Number of top SNPs to output"/>
+    </inputs>
+
+    <outputs>
+        <data name="plot_out" format="png" label="Manhattan plot" autoformat="true"/>
+        <data name="hits_out" format="tabular" label="Top SNP hits"/>
+    </outputs>
+
+    <help>
+        <p>This tool generates a Manhattan plot and extracts the top SNP hits from genome-wide association study results.</p>
+        <p><b>Input expectations</b>:</p>
+        <ul>
+            <li><b>Association results</b>: TSV with columns <code>snp_id</code>, <code>chrom</code>, <code>pos</code>, and <code>p_value</code>.</li>
+            <li><b>SNP annotation</b> (optional): TSV with <code>snp_id</code>, <code>chrom</code>, <code>pos</code>, and other metadata. Merged on <code>snp_id</code>.</li>
+        </ul>
+        <p><b>Output files</b>:</p>
+        <ul>
+            <li><b>Manhattan plot PNG</b>: -log10(p) plotted across genomic positions, with genome-wide significance threshold shown.</li>
+            <li><b>Top hits TSV</b>: Top N SNPs ranked by p-value.</li>
+        </ul>
+        <p><b>Notes</b>:</p>
+        <ul>
+            <li>P-values are transformed to -log10(p) for plotting.</li>
+            <li>SNPs below the significance threshold are highlighted in the plot.</li>
+        </ul>
+    </help>
+</tool>

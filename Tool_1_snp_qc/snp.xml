@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<tool id="snpsampleqc" name="SNP Sample QC Tool" version="1.0.0">
+    <description>Performs QC on genotype data: filters SNPs and samples based on missingness and MAF thresholds.</description>
+    <requirements>
+        <requirement type="package" version=">=1.0.0">python</requirement>
+        <requirement type="package">pandas</requirement>
+        <requirement type="package">numpy</requirement>
+    </requirements>
+    <command>
+        python $__tool_directory__/snp.py
+        --genotypes "$genotypes"
+        --snp_annotation "$snp_annotation"
+        --phenotypes_covariates "$phenotypes_covariates"
+        --maf_threshold "$maf_threshold"
+        --snp_missingness_threshold "$snp_missingness_threshold"
+        --sample_missingness_threshold "$sample_missingness_threshold"
+        --filtered_genotypes "$filtered_genotypes"
+        --filtered_snp_annotation "$filtered_snp_annotation"
+        --filtered_samples "$filtered_samples"
+        --qc_report "$qc_report"
+    </command>
+
+    <inputs>
+        <param name="genotypes" type="data" format="tabular" label="Genotypes (TSV)" />
+        <param name="snp_annotation" type="data" format="tabular" label="SNP Annotation (TSV)" />
+        <param name="phenotypes_covariates" type="data" format="tabular" label="Phenotypes/Covariates (optional)" optional="true" />
+        <param name="maf_threshold" type="float" value="0.01" label="MAF threshold" help="Minimum minor allele frequency"/>
+        <param name="snp_missingness_threshold" type="float" value="0.05" label="SNP missingness threshold" help="Maximum fraction of missing SNPs"/>
+        <param name="sample_missingness_threshold" type="float" value="0.1" label="Sample missingness threshold" help="Maximum fraction of missing samples"/>
+    </inputs>
+
+    <outputs>
+        <data name="filtered_genotypes" format="tabular" label="Filtered Genotypes"/>
+        <data name="filtered_snp_annotation" format="tabular" label="Filtered SNP Annotation"/>
+        <data name="filtered_samples" format="tabular" label="Filtered Sample List"/>
+        <data name="qc_report" format="txt" label="QC Report"/>
+    </outputs>
+
+    <help>
+        This tool performs quality control on SNP genotype data.
+        It filters SNPs by missingness and minor allele frequency (MAF) and
+        filters samples by missingness. Outputs include filtered genotypes,
+        SNP annotations, sample list, and a QC summary report.
+    </help>
+</tool>

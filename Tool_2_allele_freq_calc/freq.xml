@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<tool id="allelefreq" name="Allele Frequency Calculator" version="1.0.0">
+    <description>Compute allele counts and MAF per SNP</description>
+
+    <requirements>
+        <requirement type="package">python</requirement>
+        <requirement type="package">pandas</requirement>
+        <requirement type="package">numpy</requirement>
+    </requirements>
+
+    <command>
+        python $__tool_directory__/freq.py
+        --genotypes "$genotypes"
+        --snp_annotation "$snp_annotation"
+        --sample_subset "$sample_subset"
+        --missing_value "$missing_value"
+        --output "$output"
+    </command>
+
+    <inputs>
+        <param name="genotypes" type="data" format="tabular" label="Genotypes (TSV)"/>
+        <param name="snp_annotation" type="data" format="tabular" label="SNP annotation (TSV)" optional="true"/>
+        <param name="sample_subset" type="data" format="txt" label="Subset of samples (optional)" optional="true"/>
+        <param name="missing_value" type="text" value="NA" label="Missing value code"/>
+    </inputs>
+
+    <outputs>
+        <data name="output" format="tabular" label="Allele frequency table"/>
+    </outputs>
+
+    <help>
+        This tool computes allele counts (0, 1, 2) and minor allele frequency (MAF) per SNP.
+        SNPs with fewer than 10 non-missing samples will have MAF set to NA.
+        Optional inputs:
+        - SNP annotation file for additional SNP information
+        - Subset of samples to include
+    </help>
+</tool>

@@ -1,0 +1,2 @@
+SNPs after filtering: 2000
+Samples after filtering: 200
